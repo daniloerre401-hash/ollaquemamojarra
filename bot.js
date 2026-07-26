@@ -1,4 +1,5 @@
 const https = require('https');
+const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -92,7 +93,7 @@ function loadTokenCache() {
 
 function saveTokenCache(data) {
   try { fs.writeFileSync(TOKEN_FILE, JSON.stringify(data, null, 2)); }
-  catch {}
+  catch (e) { console.error('No se pudo guardar token cache:', e.message); }
 }
 
 async function getToken(docCode, username) {
@@ -329,11 +330,17 @@ async function handleUpdate(update) {
 }
 
 async function main() {
+  const PORT = process.env.PORT || 3000;
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Bot is running');
+  });
+  server.listen(PORT, () => console.log(`Listening on port ${PORT}`));
+
   if (!BOT_TOKEN) {
     console.error('ERROR: BOT_TOKEN no encontrado.');
-    console.error('Crea un archivo .bot_token con el token de @BotFather');
-    console.error('O usa: set BOT_TOKEN=tu_token y node bot.js');
-    process.exit(1);
+    console.error('Define la variable de entorno BOT_TOKEN en Railway');
+    return;
   }
 
   console.log('🏥 NEPS Bot iniciado. Esperando mensajes...');
@@ -355,4 +362,12 @@ async function main() {
   }
 }
 
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled rejection:', err);
+});
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', err);
+});
+
+console.log('Bot starting...');
 main();
