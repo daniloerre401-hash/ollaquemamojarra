@@ -1,0 +1,4 @@
+node_modules
+.bot_token
+.token_cache.json
+.env
